@@ -1,15 +1,4 @@
 <!DOCTYPE html>
-<html lang="en">
-
-  <head>
-    <meta charset="UTF-8">
-    <title>Satset-v4</title>
-    
-
-  </head>
-    
-  <body>
-  <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -309,7 +298,7 @@ tbody td{padding:9px 12px;font-size:.8rem;color:var(--text2);white-space:nowrap}
                 <option value="13">FM 13</option><option value="15">FM 15</option>
                 <option value="44">FM 44</option><option value="48">FM 48</option>
                 <option value="47">FM 47</option><option value="42">FM 42</option>
-                <option value="51">FM 51</option><option value="59">FM 59</option>
+                <option value="42">FM 42</option><option value="59">FM 59</option>
                 <option value="41">FM 41</option><option value="54">FM 54</option>
                 <option value="58">FM 58</option><option value="31">FM 31</option>
               </optgroup>
@@ -423,7 +412,7 @@ tbody td{padding:9px 12px;font-size:.8rem;color:var(--text2);white-space:nowrap}
       <div class="dt-auto"><span class="dt-auto-val" id="m-dt-val">–</span><span class="dt-auto-lbl">menit</span></div>
     </div>
     <div class="mf"><label>CAPTION</label>
-      <input type="text" id="m-caption" placeholder="FM, RM, BM, NP, AM, CIP..." style="text-transform:uppercase">
+      <input type="text" id="m-caption" placeholder="FM, RM, BM, NP, AM, CIP..." style="text-transform:uppercase" oninput="onCaptionInput()">
       <div class="quick-btns" id="cap-quick"></div>
     </div>
     <div class="mf"><label>PROBLEM DESCRIPTION</label>
@@ -469,13 +458,25 @@ tbody td{padding:9px 12px;font-size:.8rem;color:var(--text2);white-space:nowrap}
 // ══════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════
-const PLANNED     = ['IDM','INV','CP','PRH','CIP','NP','PLN','CIPS','TPMS','CBMS','WS','WEEKLY'];
+const PLANNED     = ['IDM','INV','CP','PRH','CIP','NP','PLN','TPMS','CBMS','WS','WEEKLY']; // CIPS = unplanned
 const BOLD_CAPS   = ['FM','CIP','PRH','CP'];
 const FM1_LINES   = [52,35,39,53,45,38,55,11,13,15,44,48,47,42,51,59,41,54,58,31];
 const FM2_LINES   = [57,56,34,36,40,43,37,46];
 const ALL_LINES   = [...FM1_LINES,...FM2_LINES];
 const COMBIBLOC   = [35,39,48,47,42,59,41,58,31,56];
-const QUICK_CAPS  = ['FM','RM','BM','SM','AM','NP','CIP','PRH','CP','IDM','CM'];
+// Auto-description mapping per caption
+const AUTO_DESC = {
+  'BM'  : 'CBP Problem',
+  'SM'  : 'Straw Machine Problem',
+  'AM'  : 'Accumulator Machine Problem',
+  'RM'  : 'Robot Palletizer',
+  'CIPS': 'Imbangi volume AT',
+  'PRS' : 'Tunggu Masakan',
+  'GRL' : 'Problem General',
+  'AT'  : 'Problem AT',
+  'STDL': 'Problem Sterilizer',
+  'NP'  : 'Check and Cleaning area bottom & top forming',
+};
 const QUICK_PRODS = ['CHS','TKT','UHT','SY','MK','FC','TS','PLS','KIS'];
 const POLL_MS     = 15000; // 15 detik
 
@@ -605,7 +606,22 @@ function renderProdQuick(){
   document.getElementById('prod-quick').innerHTML=QUICK_PRODS.map(p=>
     `<button type="button" class="qb" onclick="pickProd('${p}')">${p}</button>`).join('');
 }
-function pickCap(v){document.getElementById('m-caption').value=v;}
+// Auto-fill description saat caption dipilih/diketik
+function onCaptionInput(){
+  const cap = document.getElementById('m-caption').value.trim().toUpperCase();
+  document.getElementById('m-caption').value = cap;
+  // Isi auto desc hanya jika field kosong atau masih sama dengan auto desc sebelumnya
+  const descEl = document.getElementById('m-desc');
+  const autoVal = AUTO_DESC[cap] || '';
+  const prevCaps = Object.values(AUTO_DESC);
+  if(autoVal && (!descEl.value || prevCaps.includes(descEl.value))){
+    descEl.value = autoVal;
+  }
+}
+function pickCap(v){
+  document.getElementById('m-caption').value=v;
+  onCaptionInput();
+}
 function pickProd(v){document.getElementById('m-prod-val').value=v;}
 
 // ══════════════════════════════════════════════════════════
@@ -1199,8 +1215,4 @@ function setupHeader() {
 }
 ══════════════════════════════════════════════════════ -->
 </body>
-</html>
-    
-  </body>
-  
 </html>
